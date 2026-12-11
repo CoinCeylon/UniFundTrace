@@ -1,0 +1,30 @@
+# Dependencies & Builds
+node_modules/
+dist/
+build/
+target/
+*.jar
+*.war
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+application-local.properties
+uploads/
+
+# Logs
+*.log
+npm-debug.log*
+
+# IDEs & OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Cardano / Aiken / Midnight build outputs
+contracts/cardano/build/
+contracts/cardano/plutus.json
+contracts/midnight/managed/
