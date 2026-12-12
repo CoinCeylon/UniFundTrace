@@ -201,13 +201,6 @@ Available when `app.seed=true`. The password for all three is `demo123`.
 | Club Treasurer | `treasurer@demo.lk` |
 | Volunteer | `volunteer@demo.lk` |
 
-The demo data includes:
-
-- **Medical help for Ravi**: approved, Rs. 25,000 collected, one verified batch of Rs. 15,000, one approved expense of Rs. 4,000, and one pending expense of Rs. 2,500.
-- **Books for a village school**: pending officer approval.
-
-These accounts are for the hackathon demo only. Do not use them in any real deployment.
-
 ---
 
 ## 8. Testing Guide for Judges
