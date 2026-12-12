@@ -9,7 +9,7 @@ export interface Campaign {
 }
 export interface Donation {
   id: number; campaignId: number; campaignTitle: string; donorName: string
-  amount: number; trackingCode: string; batchId: number | null
+  amount: number; trackingCode: string; privacyCommitment: string; batchId: number | null
 }
 export interface Batch { id: number; totalAmount: number; batchHash: string; cardanoTxHash: string | null }
 export interface Expense {
@@ -17,7 +17,7 @@ export interface Expense {
   billUrl: string | null; billHash: string; cardanoTxHash: string | null; approved: boolean
 }
 export interface Tracking {
-  trackingCode: string; yourContribution: number; donorConfirmed: boolean
+  trackingCode: string; yourContribution: number; donorConfirmed: boolean; privacyCommitment: string
   batchCardanoTxHash: string | null; campaign: Campaign; approvedExpenses: Expense[]
 }
 

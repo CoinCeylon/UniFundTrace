@@ -57,6 +57,24 @@ public class CampaignController {
         return CampaignDto.from(saved);
     }
 
+    @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('TREASURER', 'OFFICER')")
+    @Transactional
+    public CampaignDto update(
+            @PathVariable Long id,
+            @Valid @RequestBody CreateCampaignRequest req) {
+        Campaign campaign = campaignRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Campaign not found"));
+        if (campaign.getStatus() != CampaignStatus.PENDING) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only PENDING campaigns can be edited");
+        }
+        campaign.setTitle(req.title().trim());
+        campaign.setPurpose(req.purpose().trim());
+        campaign.setClubName(req.clubName().trim());
+        campaign.setTargetAmount(req.targetAmount());
+        return CampaignDto.from(campaignRepository.save(campaign));
+    }
+
     @PatchMapping("/{id}/approve")
     @PreAuthorize("hasRole('OFFICER')")
     @Transactional

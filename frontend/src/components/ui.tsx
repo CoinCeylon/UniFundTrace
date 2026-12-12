@@ -22,9 +22,20 @@ export function Field({ label, hint, className = '', ...p }: InputHTMLAttributes
   )
 }
 
-export function Btn({ tone = 'action', className = '', ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { tone?: 'action' | 'brand' | 'ghost' }) {
-  const t = { action: 'bg-action text-white', brand: 'bg-brand text-white', ghost: 'border-[1.5px] border-brand bg-white text-brand' }[tone]
-  return <button {...p} className={`h-12 w-full rounded-xl px-4 text-base font-bold transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-40 ${t} ${className}`} />
+export function Btn({ tone = 'action', className = '', style, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { tone?: 'action' | 'brand' | 'ghost' }) {
+  const t = {
+    action: 'bg-teal-700 text-white shadow-sm hover:bg-teal-800',
+    brand: 'bg-blue-700 text-white shadow-sm hover:bg-blue-800',
+    ghost: 'bg-indigo-600 text-white shadow-sm hover:bg-indigo-700',
+  }[tone]
+  const bg = { action: '#0f766e', brand: '#1e40af', ghost: '#4f46e5' }[tone]
+  return (
+    <button
+      {...p}
+      style={{ backgroundColor: bg, color: '#ffffff', ...style }}
+      className={`h-12 w-full rounded-xl px-4 text-base font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-not-allowed disabled:opacity-50 ${t} ${className}`}
+    />
+  )
 }
 
 export function Progress({ c }: { c: Campaign }) {
@@ -52,7 +63,11 @@ export function Progress({ c }: { c: Campaign }) {
 }
 
 export const Msg = ({ text }: { text: string }) =>
-  text ? <p role="status" className="rounded-lg bg-slate-200 p-3 text-sm text-slate-900">{text}</p> : null
+  text ? (
+    <p role="status" className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-900">
+      {text}
+    </p>
+  ) : null
 
 export const Icon = ({ d, size = 24 }: { d: string; size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -68,6 +83,7 @@ export const ICONS = {
   search: 'M11 18a7 7 0 100-14 7 7 0 000 14zM21 21l-4.3-4.3',
   user: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0',
   bell: 'M6 9a6 6 0 0112 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 004 0',
+  finance: 'M3 3v18h18M18 17V9M13 17V5M8 17v-3',
 }
 
 export function Page({ title, back, children }: { title: string; back?: boolean; children: ReactNode }) {
@@ -78,7 +94,7 @@ export function Page({ title, back, children }: { title: string; back?: boolean;
     { to: '/', label: 'Explore', icon: ICONS.home, visible: true },
     { to: '/collect', label: 'Collect cash', icon: ICONS.plus, visible: collector },
     { to: '/track', label: 'Track donation', icon: ICONS.search, visible: true },
-    { to: '/finance', label: 'Finance', icon: ICONS.home, visible: !!user && user.role !== 'VOLUNTEER' },
+    { to: '/finance', label: 'Finance', icon: ICONS.finance, visible: !!user && user.role !== 'VOLUNTEER' },
     {
       to: user ? '/dashboard' : '/login',
       label: !user ? 'Sign in' : user.role === 'TREASURER' ? 'FundUp' : 'Dashboard',
@@ -101,7 +117,7 @@ export function Page({ title, back, children }: { title: string; back?: boolean;
         <div className="mx-auto flex min-h-16 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-3">
           {back && (
-            <button aria-label="Back" onClick={() => navigate(-1)} className="-ml-2 p-2">
+            <button aria-label="Back" onClick={() => navigate(-1)} className="-ml-2 rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
               <Icon d="M15 18l-6-6 6-6" />
             </button>
           )}

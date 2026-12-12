@@ -46,9 +46,9 @@ function Stat({ label, value, tone = 'text-slate-900' }: {
   tone?: string
 }) {
   return (
-    <div className="rounded-2xl bg-white p-4 shadow-sm">
-      <p className="text-xs font-medium text-slate-600">{label}</p>
-      <p className={`mt-1 text-xl font-bold ${tone}`}>{rs(value)}</p>
+    <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_6px_18px_rgba(15,23,42,0.04)] sm:p-5">
+      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</p>
+      <p className={`mt-2 text-xl font-bold tracking-tight sm:text-2xl ${tone}`}>{rs(value)}</p>
     </div>
   )
 }
@@ -59,14 +59,19 @@ export default function Finance() {
   const [selected, setSelected] = useState('')
   const [report, setReport] = useState<Report | null>(null)
   const [msg, setMsg] = useState('')
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     api.get<Campaign[]>('/campaigns')
       .then((response) => {
         setCampaigns(response.data)
         setSelected(String(response.data[0]?.id ?? ''))
+        if (response.data.length === 0) setLoading(false)
       })
-      .catch((error) => setMsg(errMsg(error)))
+      .catch((error) => {
+        setMsg(errMsg(error))
+        setLoading(false)
+      })
   }, [])
 
   useEffect(() => {
@@ -74,37 +79,65 @@ export default function Finance() {
     api.get<Report>(`/finance/campaign/${selected}`)
       .then((response) => setReport(response.data))
       .catch((error) => setMsg(errMsg(error)))
+      .finally(() => setLoading(false))
   }, [selected])
 
   if (!user || user.role === 'VOLUNTEER') return <Navigate to="/" replace />
 
   return (
     <Page title="Finance">
-      <select
-        aria-label="Campaign"
-        value={selected}
-        onChange={(event) => {
-          setReport(null)
-          setSelected(event.target.value)
-        }}
-        className="block h-12 w-full rounded-xl border-[1.5px] border-slate-400 bg-white px-3 text-base font-semibold"
-      >
-        {campaigns.map((campaign) => (
-          <option key={campaign.id} value={campaign.id}>{campaign.title}</option>
-        ))}
-      </select>
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-teal-900 p-6 text-white shadow-[0_16px_40px_rgba(15,23,42,0.14)] sm:p-8">
+        <div className="relative max-w-2xl">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-teal-200">Transparent by design</p>
+          <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Campaign finances</h2>
+          <p className="mt-2 text-sm leading-6 text-slate-300">Review verified cash, approved spending and the evidence behind every movement.</p>
+        </div>
+      </section>
+
+      <label className="block text-sm font-semibold text-slate-700">
+        Select campaign
+        <select
+          aria-label="Campaign"
+          value={selected}
+          onChange={(event) => {
+            setReport(null)
+            setLoading(true)
+            setMsg('')
+            setSelected(event.target.value)
+          }}
+          className="mt-1.5 block h-13 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base font-normal text-slate-900 shadow-sm transition focus:border-brand focus:ring-4 focus:ring-blue-100 focus:outline-none"
+        >
+          {campaigns.length === 0 && <option value="">No campaigns available</option>}
+          {campaigns.map((campaign) => (
+            <option key={campaign.id} value={campaign.id}>{campaign.title}</option>
+          ))}
+        </select>
+      </label>
       <Msg text={msg} />
+      {loading && (
+        <div role="status" className="rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-500">
+          Loading campaign finances…
+        </div>
+      )}
 
       {report && (
         <>
           <Card>
-            <p className="text-sm text-slate-600">{report.clubName}</p>
-            <h2 className="text-lg font-bold">{report.title}</h2>
-            <p className="text-3xl font-bold text-brand">{rs(report.balance)}</p>
-            <p className="text-sm text-slate-600">Balance: verified cash minus approved spending</p>
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <p className="text-sm font-semibold text-brand">{report.clubName}</p>
+                <h2 className="mt-1 text-xl font-bold tracking-tight text-slate-900">{report.title}</h2>
+              </div>
+              <span className="rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-teal-800">LIVE REPORT</span>
+            </div>
+            <div className="rounded-2xl bg-slate-50 p-4 sm:p-5">
+              <p className="text-sm font-medium text-slate-500">Available balance</p>
+              <p className="mt-1 text-3xl font-bold tracking-tight text-brand sm:text-4xl">{rs(report.balance)}</p>
+              <p className="mt-1 text-xs text-slate-500">Verified cash minus approved spending</p>
+            </div>
           </Card>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <Stat label="Total collected" value={report.income} />
             <Stat label="Cash verified" value={report.verifiedIncome} tone="text-action" />
             <Stat label="Spent (approved)" value={report.approvedOutgoing} />
@@ -112,8 +145,11 @@ export default function Finance() {
           </div>
 
           <Card>
-            <h2 className="font-bold">Collectors</h2>
-            {report.collectors.length === 0 && <p className="text-sm text-slate-600">No donations yet.</p>}
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">People</p>
+              <h2 className="text-lg font-bold text-slate-900">Collectors</h2>
+            </div>
+            {report.collectors.length === 0 && <p className="text-sm text-slate-500">No donations yet.</p>}
             {report.collectors.map((collector) => (
               <div key={collector.name} className="flex justify-between border-t border-slate-200 pt-2 text-sm">
                 <span>{collector.name} <span className="text-slate-600">({collector.donations})</span></span>
@@ -123,15 +159,18 @@ export default function Finance() {
           </Card>
 
           <Card>
-            <h2 className="font-bold">Incomes</h2>
-            {report.incomes.length === 0 && <p className="text-sm text-slate-600">No donations yet.</p>}
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">Contributions</p>
+              <h2 className="text-lg font-bold text-slate-900">Income history</h2>
+            </div>
+            {report.incomes.length === 0 && <p className="text-sm text-slate-500">No donations yet.</p>}
             {report.incomes.map((income) => (
               <div key={income.id} className="space-y-0.5 border-t border-slate-200 pt-2 text-sm">
-                <div className="flex justify-between">
+                <div className="flex flex-wrap justify-between gap-2">
                   <span className="font-semibold">{income.donorName}</span>
                   <span className="font-semibold">{rs(income.amount)}</span>
                 </div>
-                <p className="text-slate-600">
+                <p className="break-words text-slate-500">
                   {income.trackingCode} · {income.collectorName} · {fmtDate(income.at)} ·{' '}
                   <span className={income.verified ? 'text-action' : 'text-amber-700'}>
                     {income.verified ? 'Verified' : 'Not yet verified'}
@@ -142,15 +181,18 @@ export default function Finance() {
           </Card>
 
           <Card>
-            <h2 className="font-bold">Outgoings (reasons)</h2>
-            {report.outgoings.length === 0 && <p className="text-sm text-slate-600">No expenses yet.</p>}
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-brand">Spending</p>
+              <h2 className="text-lg font-bold text-slate-900">Expense history</h2>
+            </div>
+            {report.outgoings.length === 0 && <p className="text-sm text-slate-500">No expenses yet.</p>}
             {report.outgoings.map((outgoing) => (
               <div key={outgoing.id} className="space-y-0.5 border-t border-slate-200 pt-2 text-sm">
-                <div className="flex justify-between">
+                <div className="flex flex-wrap justify-between gap-2">
                   <span className="font-semibold">{outgoing.description}</span>
                   <span className="font-semibold">{rs(outgoing.amount)}</span>
                 </div>
-                <p className="text-slate-600">
+                <p className="break-words text-slate-500">
                   {outgoing.submittedBy ?? '—'} · {fmtDate(outgoing.at)} ·{' '}
                   <span className={outgoing.approved ? 'text-action' : 'text-amber-700'}>
                     {outgoing.approved ? `Approved by ${outgoing.approvedBy}` : 'Awaiting approval'}
