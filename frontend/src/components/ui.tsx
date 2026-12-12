@@ -6,7 +6,7 @@ import { rs, type Campaign } from '../lib/api'
 
 
 export const Card = ({ children }: { children: ReactNode }) => (
-  <section className="space-y-3 rounded-2xl bg-white p-4 shadow-sm">{children}</section>
+  <section className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.04)] sm:p-6">{children}</section>
 )
 
 export function Field({ label, hint, className = '', ...p }: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string }) {
@@ -16,7 +16,7 @@ export function Field({ label, hint, className = '', ...p }: InputHTMLAttributes
       {hint && <span className="ml-1 font-normal text-slate-600">({hint})</span>}
       <input
         {...p}
-        className={`mt-1.5 block h-13 w-full rounded-xl border-[1.5px] border-slate-400 bg-white px-3.5 text-base font-normal focus:border-brand focus:ring-4 focus:ring-blue-100 focus:outline-none ${className}`}
+        className={`mt-1.5 block h-13 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base font-normal transition focus:border-brand focus:ring-4 focus:ring-blue-100 focus:outline-none ${className}`}
       />
     </label>
   )
@@ -24,15 +24,29 @@ export function Field({ label, hint, className = '', ...p }: InputHTMLAttributes
 
 export function Btn({ tone = 'action', className = '', ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { tone?: 'action' | 'brand' | 'ghost' }) {
   const t = { action: 'bg-action text-white', brand: 'bg-brand text-white', ghost: 'border-[1.5px] border-brand bg-white text-brand' }[tone]
-  return <button {...p} className={`h-12 w-full rounded-xl px-4 text-base font-bold disabled:opacity-40 ${t} ${className}`} />
+  return <button {...p} className={`h-12 w-full rounded-xl px-4 text-base font-bold transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-40 ${t} ${className}`} />
 }
 
 export function Progress({ c }: { c: Campaign }) {
-  const pct = Math.min(100, Math.round((c.collectedAmount / c.targetAmount) * 100))
+  const pct = c.targetAmount > 0
+    ? Math.min(100, Math.round((c.collectedAmount / c.targetAmount) * 100))
+    : 0
   return (
-    <div>
-      <div className="h-2 rounded-full bg-slate-200"><div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} /></div>
-      <p className="mt-1.5 text-sm text-slate-700">{rs(c.collectedAmount)} raised of {Number(c.targetAmount).toLocaleString('en-LK')}</p>
+    <div className="space-y-2">
+      <div className="flex items-center justify-between gap-3 text-sm">
+        <span className="font-semibold text-slate-900">{rs(c.collectedAmount)} raised</span>
+        <span className="text-slate-500">{pct}% of {rs(c.targetAmount)}</span>
+      </div>
+      <div
+        className="h-2.5 overflow-hidden rounded-full bg-slate-100"
+        role="progressbar"
+        aria-label="Campaign fundraising progress"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={pct}
+      >
+        <div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${pct}%` }} />
+      </div>
     </div>
   )
 }
@@ -58,37 +72,80 @@ export const ICONS = {
 
 export function Page({ title, back, children }: { title: string; back?: boolean; children: ReactNode }) {
   const navigate = useNavigate()
-  const { user } = useAuth()
+  const { user, logout } = useAuth()
   const collector = user?.role === 'VOLUNTEER' || user?.role === 'TREASURER'
-  const tab = ({ isActive }: { isActive: boolean }) =>
-    `flex flex-1 flex-col items-center gap-0.5 py-2 text-xs font-semibold ${isActive ? 'text-brand' : 'text-slate-600'}`
+  const links = [
+    { to: '/', label: 'Explore', icon: ICONS.home, visible: true },
+    { to: '/collect', label: 'Collect cash', icon: ICONS.plus, visible: collector },
+    { to: '/track', label: 'Track donation', icon: ICONS.search, visible: true },
+    { to: '/finance', label: 'Finance', icon: ICONS.home, visible: !!user && user.role !== 'VOLUNTEER' },
+    {
+      to: user ? '/dashboard' : '/login',
+      label: !user ? 'Sign in' : user.role === 'TREASURER' ? 'FundUp' : 'Dashboard',
+      icon: ICONS.user,
+      visible: !user || user.role !== 'VOLUNTEER',
+    },
+  ].filter((link) => link.visible)
+
+  const navClass = (active: boolean, mobile = false) => [
+    'flex items-center font-semibold transition-colors',
+    mobile ? 'min-w-0 flex-1 flex-col gap-1 px-1 py-2 text-[11px]' : 'gap-2 rounded-xl px-3 py-2 text-sm',
+    active
+      ? mobile ? 'text-brand' : 'bg-blue-50 text-brand'
+      : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900',
+  ].join(' ')
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-[390px] flex-col bg-slate-50">
-      <header className="flex h-16 items-center justify-between bg-brand px-5 text-white">
-        <div className="flex items-center gap-2">
+    <div className="flex min-h-screen flex-col bg-slate-50">
+      <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex min-h-16 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        <div className="flex min-w-0 items-center gap-3">
           {back && (
             <button aria-label="Back" onClick={() => navigate(-1)} className="-ml-2 p-2">
               <Icon d="M15 18l-6-6 6-6" />
             </button>
           )}
-          <h1 className="text-xl font-bold">{title}</h1>
+          <div className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-blue-50 text-brand">
+            <Icon d={ICONS.heart} size={21} />
+          </div>
+          <div className="min-w-0">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand">UniFundTrace</p>
+            <h1 className="truncate text-base font-bold text-slate-900 sm:text-lg">{title}</h1>
+          </div>
         </div>
-        {!back && <button aria-label="Notifications"><Icon d={ICONS.bell} /></button>}
+        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
+          {links.map((link) => (
+            <NavLink key={link.to} to={link.to} end={link.to === '/'} className={({ isActive }) => navClass(isActive)}>
+              <Icon d={link.icon} size={18} />
+              {link.label}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="flex flex-none items-center gap-3">
+          {user && (
+            <div className="hidden text-right xl:block">
+              <p className="max-w-40 truncate text-sm font-semibold text-slate-900">{user.name}</p>
+              <p className="text-xs text-slate-500">{user.role === 'TREASURER' ? user.clubName || 'Club treasurer' : user.role === 'OFFICER' ? 'University officer' : 'Volunteer'}</p>
+            </div>
+          )}
+          {user && (
+            <button onClick={logout} className="shrink-0 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-brand">
+              Sign out
+            </button>
+          )}
+        </div>
+        </div>
       </header>
 
-      <main className="flex-1 space-y-4 p-5">{children}</main>
+      <main className="mx-auto w-full max-w-6xl flex-1 space-y-5 px-4 py-6 pb-24 sm:px-6 sm:py-8 sm:pb-28 lg:px-8 lg:pb-10">{children}</main>
 
-      <nav className="sticky bottom-0 flex border-t border-slate-200 bg-white">
-        <NavLink to="/" end className={tab}><Icon d={ICONS.home} />Home</NavLink>
-        {collector && <NavLink to="/collect" className={tab}><Icon d={ICONS.plus} />Record cash</NavLink>}
-        <NavLink to="/track" className={tab}><Icon d={ICONS.search} />Track</NavLink>
-        {user && user.role !== 'VOLUNTEER' && (
-          <NavLink to="/finance" className={tab}><Icon d={ICONS.home} />Finance</NavLink>
-        )}
-        <NavLink to={user ? '/dashboard' : '/login'} className={tab}>
-          <Icon d={ICONS.user} />{user ? 'Dashboard' : 'Sign in'}
-        </NavLink>
+      <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-0 z-20 flex border-t border-slate-200 bg-white/95 px-1 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(15,23,42,0.05)] backdrop-blur lg:hidden">
+        {links.map((link) => (
+          <NavLink key={link.to} to={link.to} end={link.to === '/'} className={({ isActive }) => navClass(isActive, true)}>
+            <Icon d={link.icon} size={21} />
+            <span className="truncate">{link.label}</span>
+          </NavLink>
+        ))}
       </nav>
     </div>
   )
