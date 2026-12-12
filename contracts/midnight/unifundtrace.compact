@@ -1,0 +1,65 @@
+pragma language_version 0.29;
+
+import CompactStandardLibrary;
+
+export sealed ledger campaignId: Bytes<32>;
+
+export sealed ledger verifierKey: Bytes<32>;
+
+export ledger receiptCommitments: Map<Bytes<32>, Bytes<32>>;
+
+export ledger receiptBatches: Map<Bytes<32>, Bytes<32>>;
+
+export ledger receiptCount: Counter;
+
+witness verifierSecret(): Bytes<32>;
+
+witness trackingCode(): Bytes<32>;
+
+constructor(campaign: Bytes<32>, verifier: Bytes<32>) {
+  campaignId = disclose(campaign);
+  verifierKey = disclose(verifier);
+}
+
+circuit deriveVerifierKey(secret: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<3, Bytes<32>>>(
+           [pad(32, "UniFundTrace:verifier:"), campaignId, secret]
+           );
+}
+
+export circuit registerDonation(
+                 receiptHandle: Bytes<32>,
+                 cardanoBatchHash: Bytes<32>,
+                 amount: Uint<64>,
+                 ): [] {
+  const secret = verifierSecret();
+  assert(disclose(deriveVerifierKey(secret)) == verifierKey,
+         "Only the campaign verifier may register a receipt"
+         );
+  assert(amount > 0, "Donation amount must be positive");
+
+  const handle = disclose(receiptHandle);
+  assert(!receiptCommitments.member(handle), "Receipt handle already exists");
+
+  const code = trackingCode();
+  receiptCommitments.insert(handle, persistentCommit<Uint<64>>(amount, code));
+  receiptBatches.insert(handle, disclose(cardanoBatchHash));
+  receiptCount.increment(1);
+}
+
+export circuit proveDonation(
+                 receiptHandle: Bytes<32>,
+                 cardanoBatchHash: Bytes<32>,
+                 amount: Uint<64>,
+                 ): [] {
+  const handle = disclose(receiptHandle);
+  const code = trackingCode();
+
+  assert(receiptCommitments.member(handle), "Receipt does not exist");
+  assert(receiptBatches.lookup(handle) == disclose(cardanoBatchHash),
+         "Receipt belongs to a different Cardano batch"
+         );
+  assert(receiptCommitments.lookup(handle) == persistentCommit<Uint<64>>(amount, code),
+         "Tracking code or amount does not match"
+         );
+}

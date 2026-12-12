@@ -31,8 +31,16 @@ export default function Login() {
 
   return (
     <Page title={mode === 'login' ? 'Sign in' : 'Create account'}>
-      <Card>
-        <form onSubmit={go} className="space-y-4">
+      <div className="mx-auto w-full max-w-lg">
+        <div className="mb-5 rounded-3xl bg-gradient-to-br from-blue-950 via-blue-900 to-brand p-6 text-white shadow-[0_16px_40px_rgba(30,64,175,0.14)] sm:p-8">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-200">UniFundTrace community</p>
+          <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{mode === 'login' ? 'Welcome back.' : 'Join transparent giving.'}</h2>
+          <p className="mt-2 text-sm leading-6 text-blue-100">
+            {mode === 'login' ? 'Sign in to continue managing and following trusted university campaigns.' : 'Create an account to take part in verified university fundraising.'}
+          </p>
+        </div>
+        <Card>
+          <form onSubmit={go} className="space-y-4">
           {mode === 'register' && <Field label="Name" value={f.name} onChange={set('name')} required />}
           <Field label="Email" type="email" value={f.email} onChange={set('email')} required />
           <Field label="Password" type="password" minLength={6} value={f.password} onChange={set('password')} required />
@@ -60,11 +68,12 @@ export default function Login() {
           )}
           <Msg text={msg} />
           <Btn type="submit" tone="brand">{mode === 'login' ? 'Sign in' : 'Create account'}</Btn>
-        </form>
-      </Card>
-      <button className="w-full text-sm font-semibold text-brand" onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setMsg('') }}>
-        {mode === 'login' ? 'New here? Create an account' : 'Already registered? Sign in'}
-      </button>
+          </form>
+        </Card>
+        <button className="mt-4 w-full rounded-xl px-4 py-3 text-sm font-semibold text-brand transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setMsg('') }}>
+          {mode === 'login' ? 'New here? Create an account' : 'Already registered? Sign in'}
+        </button>
+      </div>
     </Page>
   )
 }

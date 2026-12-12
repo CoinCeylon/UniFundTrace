@@ -1,0 +1,10 @@
+name = "unifundtrace/cardano-audit"
+version = "0.1.0"
+plutusVersion = "v3"
+licences = ["Apache-2.0"]
+description = "Two-party approval validator for UniFundTrace audit records"
+
+[[dependencies]]
+name = "aiken-lang/stdlib"
+version = "v2"
+source = "github"
