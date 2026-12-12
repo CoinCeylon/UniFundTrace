@@ -90,12 +90,13 @@ Three kinds of record are written to Cardano Preprod as transaction metadata (la
 
 Only hashes are written. Donor names, phone numbers, and bill files stay off-chain. The backend stores each transaction hash, and the public tracking page links to Cardanoscan.
 
-### Smart contracts: source only, not yet used by the app
+### Smart contracts: compiled source, not yet used by the app
 
-- `contracts/cardano/` contains an Aiken validator design that would require matching treasurer and officer signatures. It is **not deployed** and the web app **does not call it**.
-- `contracts/midnight/` contains a planned Midnight Compact contract for private donor proofs. It is **not compiled, not deployed, and not connected** to the app. The donor privacy in the current version comes from keeping personal data off-chain and anchoring only hashes.
+- `contracts/cardano/` contains an Aiken validator that requires distinct treasurer and officer signatures for the same record hash.
+- `contracts/midnight/` contains a Compact contract for private donation proofs. It has been **compiled locally** into generated artifacts under `contracts/midnight/managed/`. The app currently submit Midnight registration or proof calls.
+- In the current app, donor privacy comes from keeping personal information off-chain and exposing a SHA-256 commitment; this is **not** a Midnight zero-knowledge proof.
 
-The working blockchain integration is the metadata anchoring described above.
+The working blockchain integration is the Cardano Preprod transaction-metadata anchoring described above. Midnight remains a compiled contract prototype until it is deployed and integrated with a wallet/provider and the donor tracking flow.
 
 ---
 
