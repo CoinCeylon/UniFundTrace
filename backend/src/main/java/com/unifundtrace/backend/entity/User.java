@@ -1,3 +1,4 @@
+
 package com.unifundtrace.backend.entity;
 
 import jakarta.persistence.*;
@@ -34,6 +35,12 @@ public class User {
     @Column(length = 120)
     private String clubName;
 
+    // Account approval status
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    @Builder.Default
+    private AccountStatus accountStatus = AccountStatus.APPROVED;
+
     @Column(length = 160)
     private String walletAddress;
 
@@ -44,6 +51,10 @@ public class User {
     void onCreate() {
         if (createdAt == null) {
             createdAt = Instant.now();
+        }
+
+        if (accountStatus == null) {
+            accountStatus = AccountStatus.APPROVED;
         }
     }
 }
