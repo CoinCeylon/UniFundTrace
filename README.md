@@ -660,7 +660,9 @@ UniFundTrace/
 │   │   └── util/            # Hash utilities
 │   │
 │   └── src/main/resources/
-│       └── application.properties
+│       ├── application.properties
+|       └── application-local.properties
+|
 │
 ├── frontend/
 │   └── src/
