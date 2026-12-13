@@ -661,8 +661,8 @@ UniFundTrace/
 │   │
 │   └── src/main/resources/
 │       ├── application.properties
-        └── application-local.properties
-
+|       └── application-local.properties
+|
 │
 ├── frontend/
 │   └── src/
