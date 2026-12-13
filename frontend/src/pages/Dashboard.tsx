@@ -20,19 +20,31 @@ export default function Dashboard() {
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const refresh = useCallback(async () => {
-    const { data } = await api.get<Campaign[]>('/campaigns')
-    setCampaigns(data)
-    setSel((s) => s ?? data.find((c) => c.status === 'APPROVED')?.id ?? null)
-  }, [])
-  const loadSel = useCallback(async (id: number) => {
-    const [d, x] = await Promise.all([
-      api.get<Donation[]>(`/donations/campaign/${id}`),
-      api.get<Expense[]>(`/expenses/campaign/${id}`),
-    ])
-    setDonations(d.data)
-    setExpenses(x.data)
-  }, [])
+  
+const refresh = useCallback(async () => {
+  const { data } = await api.get<Campaign[]>('/campaigns')
+
+  const safeCampaigns = Array.isArray(data) ? data : []
+
+  setCampaigns(safeCampaigns)
+
+  setSel((s) =>
+    s ?? safeCampaigns.find(
+      (c) => c.status === 'APPROVED'
+    )?.id ?? null
+  )
+}, [])
+
+const loadSel = useCallback(async (id: number) => {
+  const [d, x] = await Promise.all([
+    api.get<Donation[]>(`/donations/campaign/${id}`),
+    api.get<Expense[]>(`/expenses/campaign/${id}`),
+  ])
+
+  setDonations(Array.isArray(d.data) ? d.data : [])
+  setExpenses(Array.isArray(x.data) ? x.data : [])
+}, [])
+
 
   useEffect(() => { refresh().catch((e) => setMsg(errMsg(e))) }, [refresh])
   useEffect(() => { if (sel) loadSel(sel).catch((e) => setMsg(errMsg(e))) }, [sel, loadSel])
