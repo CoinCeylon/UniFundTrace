@@ -17,7 +17,7 @@
 
 **Built by Team Zentrox for UniHack 2026 — Blockchain for Real-World Adoption.**
 
-[🎥 Demo Video](https://youtu.be/REPLACE-WITH-YOUR-UNLISTED-VIDEO-LINK) · [📖 Project Documentation](docs/README.md) · [📜 Smart Contracts](contracts/README.md)
+[🎥 Demo Video](https://youtu.be/qGeu_7vLRO4) · [📖 Project Documentation](docs/README.md) · [📜 Smart Contracts](contracts/README.md)
 
 </div>
 
@@ -52,7 +52,7 @@ The system follows five main stages:
 
 Replace the placeholder below with the final unlisted YouTube link before submission.
 
-**Demo Video:** [Watch UniFundTrace Demo](https://youtu.be/REPLACE-WITH-YOUR-UNLISTED-VIDEO-LINK)
+**Demo Video:** [Watch UniFundTrace Demo](https://youtu.be/qGeu_7vLRO4)
 
 The demonstration should cover:
 
